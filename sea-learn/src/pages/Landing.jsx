@@ -14,18 +14,22 @@ export default function Landing() {
       </header>
 
       <main className="max-w-3xl mx-auto px-6 py-16 text-center">
-        <h2 className="text-3xl font-bold mb-2">Uplift Digital Accelerator Course</h2>
-        <p className="text-sm text-gray-500 mb-4">By Social Enterprise Academy and Africa Forward</p>
+        <h2 className="text-3xl font-bold mb-2">
+          Social Enterprise Academy Digital Accelerator Entrepreneurship Programme
+        </h2>
         <p className="text-gray-600 mb-8">
-          A free five-session course covering market research, branding and logo
-          design, and digital advertising across Facebook, WhatsApp and Google.
-          Sign up in a couple of minutes to start tracking your progress.
+          Social Enterprise Academy South Africa is a registered non-profit
+          organisation founded in 2012 as part of a global network dedicated to
+          strengthening social entrepreneurs. SEA Learn is our free online
+          learning platform — with 526 registered learners and growing. Sign up
+          in a couple of minutes to start tracking your progress and earn a
+          certificate on completion.
         </p>
         <Link
           to="/signup"
           className="inline-block bg-sea-magenta text-white px-6 py-3 rounded-lg font-semibold"
         >
-          Start Session 1
+          Start Learning
         </Link>
       </main>
 

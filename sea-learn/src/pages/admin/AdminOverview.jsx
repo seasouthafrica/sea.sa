@@ -16,7 +16,7 @@ import { supabase } from '../../lib/supabaseClient';
 
 const COLORS = ['#0f766e', '#db2777', '#d97706', '#7c3aed', '#059669', '#475569'];
 const REQUIRED_ACTIVITY_IDS = new Set([2, 3, 4, 5, 21, 31, 41, 51, 52, 101, 102, 103, 104, 105]);
-const TOTAL_UPLIFT_REQUIREMENTS = 19;
+const TOTAL_ACCELERATOR_REQUIREMENTS = 19;
 const REPORTING_FIELDS = [
   'age_range',
   'gender',
@@ -202,7 +202,7 @@ export default function AdminOverview() {
             <div className="mb-6 inline-flex rounded-full border border-teal-300/30 bg-teal-300/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-teal-200">
               Live programme evidence · {reportDate}
             </div>
-            <p className="text-sm font-bold uppercase tracking-[0.22em] text-pink-300">Uplift Digital Accelerator</p>
+            <p className="text-sm font-bold uppercase tracking-[0.22em] text-pink-300">Digital Accelerator Programme</p>
             <h1 className="mt-3 text-4xl font-black tracking-tight sm:text-5xl lg:text-6xl">Impact dashboard</h1>
             <p className="mt-5 max-w-3xl text-base leading-7 text-slate-300 sm:text-lg">
               A live view of programme reach, learner participation and inclusion across SEA Learn. Figures are drawn directly from registration and learning activity records.

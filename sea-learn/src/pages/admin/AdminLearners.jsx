@@ -3,9 +3,9 @@ import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabaseClient';
 
 const REQUIRED_ACTIVITY_IDS = new Set([2, 3, 4, 5, 21, 31, 41, 51, 52, 101, 102, 103, 104, 105]);
-const TOTAL_UPLIFT_REQUIREMENTS = 19;
+const TOTAL_ACCELERATOR_REQUIREMENTS = 19;
 
-function getUpliftProgress(rows) {
+function getAcceleratorProgress(rows) {
   if (rows.some((row) => row.chapter_id === 3 && row.status === 'submitted' && row.file_url)) return 100;
   const completedActivities = new Set();
   const quizzes = new Set();
@@ -17,7 +17,7 @@ function getUpliftProgress(rows) {
       if (payload?.type === 'quiz' && payload.quizKey) quizzes.add(payload.quizKey);
     } catch {}
   });
-  return Math.min(99, Math.round(((completedActivities.size + quizzes.size) / TOTAL_UPLIFT_REQUIREMENTS) * 100));
+  return Math.min(99, Math.round(((completedActivities.size + quizzes.size) / TOTAL_ACCELERATOR_REQUIREMENTS) * 100));
 }
 
 // Completion is the first logo upload (chapter 3) — the same rule that makes
@@ -70,7 +70,7 @@ const COHORT_LABELS = {
 
 function exportCsv(rows, progressByUser, completedAtByUser, cohort = 'all') {
   if (!rows.length) return;
-  const headers = ['Learner name', 'Email', 'Phone', 'Gender', 'Ethnicity', 'Disability', 'Employment status', 'ID / passport number', 'Age range', 'Province', 'Country', 'Access status', 'Uplift status', 'Uplift completion', 'Completion date', 'Registered'];
+  const headers = ['Learner name', 'Email', 'Phone', 'Gender', 'Ethnicity', 'Disability', 'Employment status', 'ID / passport number', 'Age range', 'Province', 'Country', 'Access status', 'Programme status', 'Programme completion', 'Completion date', 'Registered'];
   const reportRows = rows.map((learner) => {
     const progress = progressByUser[learner.id] || 0;
     return [
@@ -147,7 +147,7 @@ export default function AdminLearners() {
           (grouped[row.user_id] ||= []).push(row);
         });
         setProgressByUser(Object.fromEntries(
-          Object.entries(grouped).map(([userId, rows]) => [userId, getUpliftProgress(rows)])
+          Object.entries(grouped).map(([userId, rows]) => [userId, getAcceleratorProgress(rows)])
         ));
         setCompletedAtByUser(Object.fromEntries(
           Object.entries(grouped).map(([userId, rows]) => [userId, getUpliftCompletedAt(rows)])
@@ -230,7 +230,7 @@ export default function AdminLearners() {
             <th className="p-3">Name</th>
             <th className="p-3">Province</th>
             <th className="p-3">Age range</th>
-            <th className="p-3">Uplift result</th>
+            <th className="p-3">Programme result</th>
             <th className="p-3">Completed</th>
             <th className="p-3">Registered</th>
             <th className="p-3"></th>

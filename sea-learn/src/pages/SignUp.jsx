@@ -58,7 +58,7 @@ export default function SignUp() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (!authLoading && user) navigate('/uplift/session/1', { replace: true });
+    if (!authLoading && user) navigate('/accelerator/session/1', { replace: true });
   }, [user, authLoading, navigate]);
 
   const update = (field) => (e) => setForm({ ...form, [field]: e.target.value });
@@ -113,7 +113,7 @@ export default function SignUp() {
       await refreshAuth(data.user);
     }
     setLoading(false);
-    navigate('/uplift/session/1', { replace: true });
+    navigate('/accelerator/session/1', { replace: true });
   };
 
   const selectField = (fieldName, options, placeholder) => (
@@ -284,7 +284,7 @@ export default function SignUp() {
 
           <button disabled={loading} type="submit"
             className="mt-6 w-full rounded-lg bg-sea-teal py-3 font-semibold text-white transition hover:bg-sea-teal/90 disabled:opacity-50">
-            {loading ? 'Creating account…' : 'Sign up & start Uplift'}
+            {loading ? 'Creating account…' : 'Sign up & start learning'}
           </button>
 
           <p className="mt-4 text-center text-sm text-slate-500">

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../lib/useAuth';
-import { upliftSessions } from '../data/courseChapters';
+import { acceleratorSessions } from '../data/courseChapters';
 import { getCourseProgress } from '../lib/courseProgress';
 import IdUpdateBanner from '../components/IdUpdateBanner';
 import { downloadLearnerPortfolio } from '../lib/learnerPortfolio';
@@ -28,7 +28,7 @@ export default function LearnerDashboard() {
   const [portfolioEvents, setPortfolioEvents] = useState([]);
   const [portfolioBusy, setPortfolioBusy] = useState(false);
 
-  const upliftPercent = hasLogo ? 100 : (hasQuiz ? 25 : 0) + (hasYoutube ? 25 : 0);
+  const acceleratorPercent = hasLogo ? 100 : (hasQuiz ? 25 : 0) + (hasYoutube ? 25 : 0);
 
   useEffect(() => {
     if (!user) return;
@@ -118,16 +118,16 @@ export default function LearnerDashboard() {
       )}
 
       <div className="space-y-4">
-        {/* Uplift Course Card */}
+        {/* Accelerator Course Card */}
         <Link
-          to="/uplift"
+          to="/accelerator"
           className="block rounded-2xl border border-sea-teal/30 bg-gradient-to-br from-white to-cyan-50 p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-sea-teal hover:shadow-md"
         >
           <p className="mb-2 text-xs font-bold uppercase tracking-wide text-sea-teal">
             Continue learning
           </p>
-          <h2 className="text-xl font-bold text-gray-950">Uplift Digital Accelerator Course</h2>
-          <p className="mt-1 text-sm text-gray-500">By Social Enterprise Academy and Africa Forward</p>
+          <h2 className="text-xl font-bold text-gray-950">Digital Accelerator Entrepreneurship Programme</h2>
+          <p className="mt-1 text-sm text-gray-500">By Social Enterprise Academy</p>
 
           <div className="mt-4 grid grid-cols-3 gap-2">
             <div className={`rounded-lg p-3 text-center text-xs ${hasLogo ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-500'}`}>
@@ -147,9 +147,9 @@ export default function LearnerDashboard() {
             </div>
           </div>
 
-          <p className="mt-4 text-sm font-semibold text-gray-600">{upliftPercent}% complete</p>
+          <p className="mt-4 text-sm font-semibold text-gray-600">{acceleratorPercent}% complete</p>
           <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white">
-            <div className="h-full rounded-full bg-sea-teal transition-all" style={{ width: `${upliftPercent}%` }} />
+            <div className="h-full rounded-full bg-sea-teal transition-all" style={{ width: `${acceleratorPercent}%` }} />
           </div>
 
           <div className="mt-5 inline-flex rounded-full bg-sea-teal px-5 py-2 text-sm font-bold text-white">
@@ -193,7 +193,7 @@ export default function LearnerDashboard() {
         </Link>
 
         {/* Other DB-driven courses */}
-        {courses.filter((course) => course.slug !== 'uplift').map((course) => {
+        {courses.filter((course) => course.slug !== 'accelerator').map((course) => {
           const progress = getCourseProgress(course, completedIds);
           return (
             <Link

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useParams, Link } from 'react-router-dom';
 import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../lib/useAuth';
-import { upliftSessions } from '../data/courseChapters';
+import { acceleratorSessions } from '../data/courseChapters';
 import AssignmentSubmission from '../components/AssignmentSubmission';
 import CodePlayground from '../components/CodePlayground';
 import LogoMaker from '../components/LogoMaker';
@@ -67,8 +67,8 @@ function ResourceList({ resources }) {
   );
 }
 
-const PROGRESS_KEY = 'uplift-chapter-progress';
-const QUIZ_KEY = 'uplift-quiz-scores';
+const PROGRESS_KEY = 'accelerator-chapter-progress';
+const QUIZ_KEY = 'accelerator-quiz-scores';
 const SK_ACADEMY_LEARNERS_LICENCE_URL = 'https://skonlineacademy.thinkific.com/users/sign_in';
 const SIM_TO_SESSION = { 21: 2, 31: 3, 41: 4, 51: 5, 52: 5 };
 const REQUIRED_QUIZ_KEYS = [
@@ -109,7 +109,7 @@ function saveProgressToSupabase(userId, chapterId, type, data) {
   }, { onConflict: 'user_id,chapter_id' });
 }
 
-export default function UpliftCourse() {
+export default function AcceleratorCourse() {
   const { chapterId } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
@@ -117,7 +117,7 @@ export default function UpliftCourse() {
   const isFinalTask = location.pathname.endsWith('/final-task');
 
   const chapterNum = parseInt(chapterId || '1', 10);
-  const chapter = upliftSessions.find((c) => c.id === chapterNum) || upliftSessions[0];
+  const chapter = acceleratorSessions.find((c) => c.id === chapterNum) || acceleratorSessions[0];
 
   const [completedChapters, setCompletedChapters] = useState({});
   const [completedSims, setCompletedSims] = useState({});
@@ -243,19 +243,19 @@ export default function UpliftCourse() {
 
   useEffect(() => {
     if (!isFinalTask && !isUnlocked(chapterNum)) {
-      navigate(`/uplift/session/1`, { replace: true });
+      navigate(`/accelerator/session/1`, { replace: true });
     }
   }, [chapterNum, isFinalTask, isUnlocked, navigate]);
 
   const goTo = (id) => {
     if (!isUnlocked(id)) return;
-    navigate(`/uplift/session/${id}`);
+    navigate(`/accelerator/session/${id}`);
     setSidebarOpen(false);
     window.scrollTo(0, 0);
   };
 
   const goToFinalTask = () => {
-    navigate('/uplift/final-task');
+    navigate('/accelerator/final-task');
     setSidebarOpen(false);
     window.scrollTo(0, 0);
   };
@@ -271,8 +271,8 @@ export default function UpliftCourse() {
 
       localStorage.removeItem(`${PROGRESS_KEY}-${user.id}`);
       localStorage.removeItem(`${QUIZ_KEY}-${user.id}`);
-      upliftSessions.forEach((c) => {
-        localStorage.removeItem(`uplift-assignment-draft-${user.id}-${c.id}`);
+      acceleratorSessions.forEach((c) => {
+        localStorage.removeItem(`accelerator-assignment-draft-${user.id}-${c.id}`);
       });
 
       setCompletedChapters({});
@@ -281,7 +281,7 @@ export default function UpliftCourse() {
       setQuizScores({});
       setSubmittedQuizKeys(new Set());
       setShowResetConfirm(false);
-      navigate('/uplift/session/1', { replace: true });
+      navigate('/accelerator/session/1', { replace: true });
       window.scrollTo(0, 0);
     } catch (err) {
       console.error('Reset failed:', err);
@@ -296,7 +296,7 @@ export default function UpliftCourse() {
       <div className="flex flex-1 flex-col lg:flex-row">
       {/* Mobile header */}
       <div className="flex items-center justify-between border-b bg-white p-4 lg:hidden">
-        <h1 className="text-lg font-bold text-slate-900">Uplift Digital Accelerator</h1>
+        <h1 className="text-lg font-bold text-slate-900">Digital Accelerator Programme</h1>
         <button onClick={() => setSidebarOpen(!sidebarOpen)} className="rounded-lg bg-gray-100 px-3 py-2 text-sm font-semibold">
           {sidebarOpen ? 'Close' : 'Sessions'}
         </button>
@@ -304,8 +304,8 @@ export default function UpliftCourse() {
 
       {/* Sidebar */}
       <aside className={`${sidebarOpen ? 'block' : 'hidden'} w-full border-b bg-white p-5 lg:block lg:w-72 lg:border-b-0 lg:border-r lg:min-h-screen`}>
-        <h1 className="text-xl font-bold text-slate-900">Uplift Digital Accelerator</h1>
-        <p className="mt-1 text-xs text-gray-500">By SEA &amp; Africa Forward</p>
+        <h1 className="text-xl font-bold text-slate-900">Digital Accelerator Programme</h1>
+        <p className="mt-1 text-xs text-gray-500">By Social Enterprise Academy</p>
 
         <div className="my-4 h-2 overflow-hidden rounded-full bg-gray-100">
           <div className="h-full rounded-full bg-sea-teal transition-all" style={{ width: `${overallProgress}%` }} />
@@ -316,7 +316,7 @@ export default function UpliftCourse() {
         )}
 
         <nav className="space-y-1.5">
-          {upliftSessions.map((c) => {
+          {acceleratorSessions.map((c) => {
             const locked = !isUnlocked(c.id);
             return (
             <button
@@ -502,7 +502,7 @@ export default function UpliftCourse() {
                   ← Previous
                 </button>
               )}
-              {chapter.id < upliftSessions.length && (
+              {chapter.id < acceleratorSessions.length && (
                 <button
                   onClick={() => goTo(chapter.id + 1)}
                   className="rounded-xl bg-slate-900 px-5 py-3 font-semibold text-white transition hover:bg-slate-700"
@@ -553,7 +553,7 @@ function FinalTask({ unlocked, hasLogoUpload, completedOn, profile }) {
             </h3>
             <p className="mt-1 text-sm leading-6 text-slate-600">
               {unlocked
-                ? 'Your logo creation upload has completed the Uplift programme.'
+                ? 'Your logo creation upload has completed the programme.'
                 : 'The SK Academy course link unlocks after you upload your logo creation activity.'}
             </p>
           </div>
@@ -616,7 +616,7 @@ function ChapterContent({ chapter, userId, submissions, onSubmissionChange, onQu
 function Chapter1({ chapter }) {
   return (
     <>
-      <ResponsiveVideo url={chapter.introVideo} title="Uplift Programme Introduction" />
+      <ResponsiveVideo url={chapter.introVideo} title="Programme Introduction" />
 
       <div className="space-y-4 text-lg leading-8 text-slate-700">
         {chapter.intro.map((p, i) => <p key={i}>{p}</p>)}

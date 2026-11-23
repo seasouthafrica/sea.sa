@@ -1,4 +1,4 @@
-export const upliftSessions = [
+export const acceleratorSessions = [
   {
     id: 1,
     slug: 'programme-introduction',
@@ -6,10 +6,9 @@ export const upliftSessions = [
     introVideo: 'https://youtu.be/vxilDsDyrAc',
     breakdownVideo: 'https://youtu.be/W2DfOwhZYkw',
     intro: [
-      'The Uplift Programme is a major initiative led by Africa Forward, in partnership with the One Family Foundation and the Mastercard Foundation. It is designed to train and support 9,000 young people and social entrepreneurs across seven African countries over three years.',
-      'This section of the programme is implemented by Social Enterprise Academy Africa.',
-      'Social Enterprise Academy South Africa (SEA SA) is a registered non-profit organisation and Level 1 B-BBEE entity. It delivers transformational learning, leadership development and strategic growth programmes for individuals and organisations driving social change.',
-      'As part of a global network, SEA SA equips local social entrepreneurs with practical skills and sustainable business models that help address critical socio-economic challenges.',
+      'Social Enterprise Academy South Africa (SEA SA) is a registered non-profit organisation founded in 2012 as part of a global network dedicated to strengthening social entrepreneurs.',
+      'SEA SA delivers transformational learning, leadership development and strategic growth programmes for individuals and organisations driving social change.',
+      'SEA Learn is the Academy\'s free online learning platform, with 526 registered learners and growing. It equips local social entrepreneurs with practical skills and sustainable business models that help address critical socio-economic challenges.',
     ],
     learningOutcomes: [
       'Conduct market and product research.',
@@ -22,7 +21,7 @@ export const upliftSessions = [
       'Find clients who need digital marketing services.',
     ],
     summary: [
-      'In this introductory session you were introduced to the Uplift Digital Accelerator Programme, its partnership structure and the role of Social Enterprise Academy South Africa.',
+      'In this introductory session you were introduced to the Digital Accelerator Entrepreneurship Programme and the role of Social Enterprise Academy South Africa.',
       'You reviewed the full list of skills you will develop across the course, from market research and branding to digital advertising and client acquisition.',
     ],
     hasAssignment: false,

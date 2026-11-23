@@ -1,10 +1,10 @@
--- Award Uplift completion when a learner has genuinely uploaded the logo
+-- Award Digital Accelerator completion when a learner has genuinely uploaded the logo
 -- creation activity (chapter 3). This replaces the former rule that completed
 -- every learner profile automatically.
 
-drop trigger if exists complete_uplift_on_profile_created on public.profiles;
+drop trigger if exists complete_accelerator_on_profile_created on public.profiles;
 
-create or replace function public.sync_uplift_logo_completion()
+create or replace function public.sync_accelerator_logo_completion()
 returns trigger
 language plpgsql
 security definer
@@ -12,7 +12,7 @@ set search_path = public
 as $$
 declare
   learner_id uuid;
-  uplift_course_id uuid;
+  accelerator_course_id uuid;
   logo_uploaded_at timestamptz;
 begin
   if tg_op = 'DELETE' then
@@ -23,12 +23,12 @@ begin
     if new.chapter_id <> 3 then return new; end if;
   end if;
 
-  select id into uplift_course_id
+  select id into accelerator_course_id
   from public.courses
-  where slug = 'uplift'
+  where slug = 'accelerator'
   limit 1;
 
-  if uplift_course_id is null then
+  if accelerator_course_id is null then
     if tg_op = 'DELETE' then return old; end if;
     return new;
   end if;
@@ -42,7 +42,7 @@ begin
 
   if logo_uploaded_at is not null then
     insert into public.enrollments (user_id, course_id, enrolled_at, completed_at)
-    values (learner_id, uplift_course_id, logo_uploaded_at, logo_uploaded_at)
+    values (learner_id, accelerator_course_id, logo_uploaded_at, logo_uploaded_at)
     on conflict (user_id, course_id) do update
       set completed_at = excluded.completed_at;
   else
@@ -50,7 +50,7 @@ begin
     set completed_at = null,
         certificate_issued_at = null
     where user_id = learner_id
-      and course_id = uplift_course_id;
+      and course_id = accelerator_course_id;
   end if;
 
   if tg_op = 'DELETE' then return old; end if;
@@ -58,14 +58,14 @@ begin
 end;
 $$;
 
-drop trigger if exists sync_uplift_logo_completion_on_submission on public.assignment_submissions;
-create trigger sync_uplift_logo_completion_on_submission
+drop trigger if exists sync_accelerator_logo_completion_on_submission on public.assignment_submissions;
+create trigger sync_accelerator_logo_completion_on_submission
   after insert or update or delete
   on public.assignment_submissions
   for each row
-  execute function public.sync_uplift_logo_completion();
+  execute function public.sync_accelerator_logo_completion();
 
--- Recalculate existing Uplift enrolments and create completion records for
+-- Recalculate existing Accelerator enrolments and create completion records for
 -- learners who uploaded a logo before this rule was introduced.
 update public.enrollments as enrollment
 set completed_at = (
@@ -87,13 +87,13 @@ set completed_at = (
       ) then enrollment.certificate_issued_at
       else null
     end
-where enrollment.course_id in (select id from public.courses where slug = 'uplift');
+where enrollment.course_id in (select id from public.courses where slug = 'accelerator');
 
 insert into public.enrollments (user_id, course_id, enrolled_at, completed_at)
 select submission.user_id, course.id, min(submission.submitted_at), min(submission.submitted_at)
 from public.assignment_submissions as submission
 cross join public.courses as course
-where course.slug = 'uplift'
+where course.slug = 'accelerator'
   and submission.chapter_id = 3
   and submission.status = 'submitted'
   and nullif(btrim(submission.file_url), '') is not null
@@ -101,4 +101,4 @@ group by submission.user_id, course.id
 on conflict (user_id, course_id) do update
   set completed_at = excluded.completed_at;
 
-revoke execute on function public.sync_uplift_logo_completion() from public, anon, authenticated;
+revoke execute on function public.sync_accelerator_logo_completion() from public, anon, authenticated;

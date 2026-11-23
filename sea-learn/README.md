@@ -26,11 +26,11 @@ update public.profiles set role = 'admin' where id = '<their-user-uuid>';
 other admins from within the app itself (not built yet — currently that's a
 manual SQL step).
 
-## Adding Uplift's content
+## Adding course content
 
-The `courses` table already has an `Uplift` row (unpublished). To populate it:
+The `courses` table already has a Digital Accelerator row (unpublished). To populate it:
 
-1. Insert rows into `modules` for `course_id` = the Uplift course id.
+1. Insert rows into `modules` for `course_id` = the Digital Accelerator course id.
 2. Insert `lessons` rows under each module:
    - `type = 'video'`, `content_url` = full YouTube URL
    - `type = 'pdf'` or `'slides'`, `content_url` = a public Supabase Storage

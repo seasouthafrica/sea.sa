@@ -9,7 +9,7 @@ const Login = lazy(() => import('./pages/Login.jsx'));
 const ResetPassword = lazy(() => import('./pages/ResetPassword.jsx'));
 const LearnerDashboard = lazy(() => import('./pages/LearnerDashboard.jsx'));
 const CoursePlayer = lazy(() => import('./pages/CoursePlayer.jsx'));
-const UpliftCourse = lazy(() => import('./pages/UpliftCourse.jsx'));
+const AcceleratorCourse = lazy(() => import('./pages/AcceleratorCourse.jsx'));
 const WorkReadinessCourse = lazy(() => import('./pages/WorkReadinessCourse.jsx'));
 const EcommerceCourse = lazy(() => import('./pages/EcommerceCourse.jsx'));
 const AdminOverview = lazy(() => import('./pages/admin/AdminOverview.jsx'));
@@ -40,7 +40,7 @@ function RequireAdmin({ children }) {
 
 function LegacyChapterRedirect() {
   const { chapterId } = useParams();
-  return <Navigate to={`/uplift/session/${chapterId}`} replace />;
+  return <Navigate to={`/accelerator/session/${chapterId}`} replace />;
 }
 
 export default function App() {
@@ -55,32 +55,32 @@ export default function App() {
           <Route path="/reset-password" element={<ResetPassword />} />
 
           <Route
-            path="/uplift"
+            path="/accelerator"
             element={
               <RequireAuth>
-                <UpliftCourse />
+                <AcceleratorCourse />
               </RequireAuth>
             }
           />
           <Route
-            path="/uplift/session/:chapterId"
+            path="/accelerator/session/:chapterId"
             element={
               <RequireAuth>
-                <UpliftCourse />
+                <AcceleratorCourse />
               </RequireAuth>
             }
           />
           <Route
-            path="/uplift/final-task"
+            path="/accelerator/final-task"
             element={
               <RequireAuth>
-                <UpliftCourse />
+                <AcceleratorCourse />
               </RequireAuth>
             }
           />
           {/* Legacy route redirects */}
-          <Route path="/uplift/chapter/:chapterId" element={<LegacyChapterRedirect />} />
-          <Route path="/uplift/week-1" element={<Navigate to="/uplift/session/1" replace />} />
+          <Route path="/uplift/*" element={<Navigate to="/accelerator" replace />} />
+          <Route path="/accelerator/chapter/:chapterId" element={<LegacyChapterRedirect />} />
 
           {/* Quarter 2 — Work Readiness & Professional Skills */}
           <Route

@@ -251,7 +251,7 @@ create policy "certificates_write_admin_only" on public.certificates
   for all using (public.is_admin()) with check (public.is_admin());
 
 -- ============================================================
--- SEED: the Uplift course shell (edit/add lessons via admin UI later)
+-- SEED: the Digital Accelerator course shell (edit/add lessons via admin UI later)
 -- ============================================================
 insert into public.courses (title, slug, description, published, certificate_enabled)
-values ('Uplift', 'uplift', 'The first course on SEA Learn.', false, true);
+values ('Social Enterprise Academy Digital Accelerator Entrepreneurship Programme', 'accelerator', 'The first course on SEA Learn.', false, true);

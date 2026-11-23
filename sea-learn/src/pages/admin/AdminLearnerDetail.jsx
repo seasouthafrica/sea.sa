@@ -136,7 +136,7 @@ export default function AdminLearnerDetail() {
       <div className="mb-8 overflow-hidden rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-600 to-teal-600 p-5 text-white shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-100">Uplift programme result</p>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-100">Programme result</p>
             <h2 className="mt-1 text-2xl font-black">{progressPct === 100 ? 'Successfully completed' : 'In progress'}</h2>
             <p className="mt-1 text-sm text-emerald-50">Sessions, assignments, practical activities and knowledge checks are included.</p>
           </div>

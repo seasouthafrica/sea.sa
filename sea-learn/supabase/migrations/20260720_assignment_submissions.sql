@@ -1,4 +1,4 @@
--- Assignment submissions for Uplift course chapters 3 & 4.
+-- Assignment submissions for Digital Accelerator course chapters 3 & 4.
 -- Run this in the Supabase SQL editor.
 
 create table if not exists public.assignment_submissions (

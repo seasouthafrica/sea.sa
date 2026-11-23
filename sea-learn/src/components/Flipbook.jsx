@@ -71,7 +71,7 @@ export default function Flipbook({ fileUrl, storageKey, title }) {
       <section className="rounded-3xl border border-dashed border-slate-300 bg-white p-8 text-center shadow-sm">
         <h3 className="text-xl font-bold text-slate-900">Presentation ready for upload URL</h3>
         <p className="mx-auto mt-3 max-w-2xl text-slate-600">
-          Add the uploaded presentation PDF URL to <code>VITE_UPLIFT_WEEK1_PRESENTATION_URL</code>.
+          Add the uploaded presentation PDF URL to <code>VITE_ACCELERATOR_WEEK1_PRESENTATION_URL</code>.
           This flipbook will render it here with page navigation, zoom, thumbnails, fullscreen,
           swipe support, and resume-from-last-page.
         </p>

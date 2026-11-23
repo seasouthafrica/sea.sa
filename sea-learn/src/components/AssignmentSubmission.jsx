@@ -15,7 +15,7 @@ function getYouTubeEmbedUrl(url) {
   return match ? `https://www.youtube.com/embed/${match[1]}` : null;
 }
 
-const DRAFT_KEY_PREFIX = 'uplift-assignment-draft';
+const DRAFT_KEY_PREFIX = 'accelerator-assignment-draft';
 
 function loadDraft(userId, chapterId) {
   try {

@@ -70,17 +70,12 @@ export default function Certificate({ name, date }) {
     // Course name
     ctx.fillStyle = '#0d9488';
     ctx.font = 'bold 24px Georgia, serif';
-    ctx.fillText('Uplift Digital Accelerator Course', w / 2, 385);
-
-    // Partnership
-    ctx.fillStyle = '#64748b';
-    ctx.font = '14px Arial, sans-serif';
-    ctx.fillText('Powered by Africa Forward, One Family Foundation & Mastercard Foundation', w / 2, 420);
+    ctx.fillText('Digital Accelerator Entrepreneurship Programme', w / 2, 385);
 
     // Date
     ctx.fillStyle = '#334155';
     ctx.font = '16px Arial, sans-serif';
-    ctx.fillText(`Issued on ${date || new Date().toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' })}`, w / 2, 470);
+    ctx.fillText(`Issued on ${date || new Date().toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' })}`, w / 2, 440);
 
     // Bottom accent
     ctx.strokeStyle = '#f59e0b';
