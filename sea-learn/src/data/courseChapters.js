@@ -3,7 +3,7 @@ export const upliftSessions = [
     id: 1,
     slug: 'programme-introduction',
     title: 'Programme Introduction',
-    introVideo: 'https://youtu.be/5VnABggkjtk',
+    introVideo: 'https://youtu.be/vxilDsDyrAc',
     breakdownVideo: 'https://youtu.be/W2DfOwhZYkw',
     intro: [
       'The Uplift Programme is a major initiative led by Africa Forward, in partnership with the One Family Foundation and the Mastercard Foundation. It is designed to train and support 9,000 young people and social entrepreneurs across seven African countries over three years.',
