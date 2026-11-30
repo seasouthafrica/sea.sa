@@ -139,7 +139,7 @@ export default function UpliftCourse() {
     let cancelled = false;
     supabase
       .from('assignment_submissions')
-      .select('chapter_id, status, youtube_url, file_url, explanation')
+      .select('chapter_id, status, youtube_url, file_url, explanation, submitted_at')
       .eq('user_id', user.id)
       .then(({ data }) => {
         if (cancelled || !data) return;
@@ -233,6 +233,11 @@ export default function UpliftCourse() {
   }, [hasLogoUpload, hasQuizSubmitted, hasYoutubeUpload]);
 
   const finalTaskUnlocked = hasLogoUpload;
+  // The course is complete when the logo is uploaded; that upload's time is the
+  // completion date (the same value the admin report and enrolment record use).
+  const completedOn = hasLogoUpload && submissions[3]?.submitted_at
+    ? new Date(submissions[3].submitted_at).toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' })
+    : null;
 
   const isUnlocked = useCallback(() => true, []);
 
@@ -305,7 +310,10 @@ export default function UpliftCourse() {
         <div className="my-4 h-2 overflow-hidden rounded-full bg-gray-100">
           <div className="h-full rounded-full bg-sea-teal transition-all" style={{ width: `${overallProgress}%` }} />
         </div>
-        <p className="mb-5 text-sm font-semibold text-gray-600">{overallProgress}% complete</p>
+        <p className={`${completedOn ? 'mb-1' : 'mb-5'} text-sm font-semibold text-gray-600`}>{overallProgress}% complete</p>
+        {completedOn && (
+          <p className="mb-5 text-sm font-bold text-emerald-700">✓ Completed on {completedOn}</p>
+        )}
 
         <nav className="space-y-1.5">
           {upliftSessions.map((c) => {
@@ -422,6 +430,7 @@ export default function UpliftCourse() {
             <FinalTask
               unlocked={finalTaskUnlocked}
               hasLogoUpload={hasLogoUpload}
+              completedOn={completedOn}
               profile={profile}
             />
           ) : (
@@ -438,7 +447,7 @@ export default function UpliftCourse() {
               if (!user) return;
               supabase
                 .from('assignment_submissions')
-                .select('chapter_id, status, youtube_url, file_url, explanation')
+                .select('chapter_id, status, youtube_url, file_url, explanation, submitted_at')
                 .eq('user_id', user.id)
                 .then(({ data }) => {
                   if (!data) return;
@@ -516,7 +525,7 @@ export default function UpliftCourse() {
   );
 }
 
-function FinalTask({ unlocked, hasLogoUpload, profile }) {
+function FinalTask({ unlocked, hasLogoUpload, completedOn, profile }) {
   const requirements = [
     { label: 'Upload your logo design (100%)', complete: hasLogoUpload },
   ];
@@ -580,12 +589,12 @@ function FinalTask({ unlocked, hasLogoUpload, profile }) {
             <span className="text-4xl">🎓</span>
             <h3 className="mt-2 text-2xl font-black text-slate-900">Your Certificate</h3>
             <p className="mt-1 text-sm text-slate-600">
-              Congratulations{profile?.first_name ? `, ${profile.first_name}` : ''}! Download your certificate of completion below.
+              Congratulations{profile?.first_name ? `, ${profile.first_name}` : ''}! {completedOn ? ` You completed the course on ${completedOn}.` : ''} Download your certificate of completion below.
             </p>
           </div>
           <Certificate
             name={profile ? `${profile.first_name || ''} ${profile.last_name || ''}`.trim() : 'Learner'}
-            date={new Date().toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' })}
+            date={completedOn || new Date().toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' })}
           />
         </div>
       )}
