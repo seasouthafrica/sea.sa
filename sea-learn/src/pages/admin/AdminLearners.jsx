@@ -20,6 +20,19 @@ function getUpliftProgress(rows) {
   return Math.min(99, Math.round(((completedActivities.size + quizzes.size) / TOTAL_UPLIFT_REQUIREMENTS) * 100));
 }
 
+// Completion is the first logo upload (chapter 3) — the same rule that makes
+// progress 100% above and that sets enrollments.completed_at in the database.
+function getUpliftCompletedAt(rows) {
+  const times = rows
+    .filter((row) => row.chapter_id === 3 && row.status === 'submitted' && row.file_url && row.submitted_at)
+    .map((row) => new Date(row.submitted_at).getTime());
+  return times.length ? new Date(Math.min(...times)) : null;
+}
+
+function formatDate(date) {
+  return date ? date.toLocaleDateString('en-ZA', { year: 'numeric', month: 'short', day: 'numeric' }) : '';
+}
+
 // Simple CSV export from an array of objects — no extra dependency needed.
 function escapeCsv(value) {
   return `"${String(value ?? '').replaceAll('"', '""')}"`;
@@ -55,9 +68,9 @@ const COHORT_LABELS = {
   in_progress: 'uplift-digital-accelerator-in-progress',
 };
 
-function exportCsv(rows, progressByUser, cohort = 'all') {
+function exportCsv(rows, progressByUser, completedAtByUser, cohort = 'all') {
   if (!rows.length) return;
-  const headers = ['Learner name', 'Email', 'Phone', 'Gender', 'Ethnicity', 'Disability', 'Employment status', 'ID / passport number', 'Age range', 'Province', 'Country', 'Access status', 'Uplift status', 'Uplift completion', 'Registered'];
+  const headers = ['Learner name', 'Email', 'Phone', 'Gender', 'Ethnicity', 'Disability', 'Employment status', 'ID / passport number', 'Age range', 'Province', 'Country', 'Access status', 'Uplift status', 'Uplift completion', 'Completion date', 'Registered'];
   const reportRows = rows.map((learner) => {
     const progress = progressByUser[learner.id] || 0;
     return [
@@ -81,6 +94,8 @@ function exportCsv(rows, progressByUser, cohort = 'all') {
       'Active',
       progress === 100 ? 'Completed' : 'In progress',
       `${progress}%`,
+      // ISO date so spreadsheets sort it correctly.
+      completedAtByUser[learner.id] ? completedAtByUser[learner.id].toISOString().slice(0, 10) : '',
       new Date(learner.created_at).toLocaleDateString('en-ZA'),
     ];
   });
@@ -102,6 +117,7 @@ function exportCsv(rows, progressByUser, cohort = 'all') {
 export default function AdminLearners() {
   const [learners, setLearners] = useState([]);
   const [progressByUser, setProgressByUser] = useState({});
+  const [completedAtByUser, setCompletedAtByUser] = useState({});
   const [search, setSearch] = useState('');
   // all | completed | in_progress — scopes both the table and the download to
   // the Uplift Digital Accelerator cohort the SEA team is reporting on.
@@ -115,7 +131,7 @@ export default function AdminLearners() {
       try {
         const [profilesResult, submissionsResult] = await Promise.all([
           supabase.from('profiles').select('*').eq('role', 'learner').order('created_at', { ascending: false }),
-          supabase.from('assignment_submissions').select('user_id, chapter_id, status, explanation, file_url'),
+          supabase.from('assignment_submissions').select('user_id, chapter_id, status, explanation, file_url, submitted_at'),
         ]);
         if (cancelled) return;
 
@@ -132,6 +148,9 @@ export default function AdminLearners() {
         });
         setProgressByUser(Object.fromEntries(
           Object.entries(grouped).map(([userId, rows]) => [userId, getUpliftProgress(rows)])
+        ));
+        setCompletedAtByUser(Object.fromEntries(
+          Object.entries(grouped).map(([userId, rows]) => [userId, getUpliftCompletedAt(rows)])
         ));
       } catch (loadError) {
         if (!cancelled) {
@@ -169,7 +188,7 @@ export default function AdminLearners() {
         <div className="flex items-center gap-3">
           <Link to="/admin" className="font-semibold text-sea-teal text-sm">Back to overview</Link>
           <button
-          onClick={() => exportCsv(filtered, progressByUser, cohort)}
+          onClick={() => exportCsv(filtered, progressByUser, completedAtByUser, cohort)}
           disabled={!filtered.length}
           className="rounded-lg bg-sea-teal px-4 py-2 text-sm font-medium text-white transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
@@ -212,6 +231,7 @@ export default function AdminLearners() {
             <th className="p-3">Province</th>
             <th className="p-3">Age range</th>
             <th className="p-3">Uplift result</th>
+            <th className="p-3">Completed</th>
             <th className="p-3">Registered</th>
             <th className="p-3"></th>
           </tr>
@@ -235,6 +255,7 @@ export default function AdminLearners() {
                   </span>
                 </div>
               </td>
+              <td className="p-3">{formatDate(completedAtByUser[l.id]) || '—'}</td>
               <td className="p-3">{new Date(l.created_at).toLocaleDateString()}</td>
               <td className="p-3">
                 <Link to={`/admin/learners/${l.id}`} className="text-sea-teal font-medium">
@@ -245,7 +266,7 @@ export default function AdminLearners() {
           ))}
           {!loading && filtered.length === 0 && (
             <tr>
-              <td colSpan="6" className="border-t p-8 text-center text-slate-500">
+              <td colSpan="7" className="border-t p-8 text-center text-slate-500">
                 {search || cohort !== 'all'
                   ? 'No learners match the current search and filter.'
                   : 'No learner profiles are available yet.'}
