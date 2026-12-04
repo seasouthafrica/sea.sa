@@ -120,6 +120,11 @@ export default function AdminLearnerDetail() {
           <p className="text-gray-500">
             {[profile.province || profile.location, profile.country].filter(Boolean).join(', ') || 'Location not provided'}
           </p>
+          {profile.email && (
+            <p className="mt-1 text-sm">
+              <a href={`mailto:${profile.email}`} className="font-medium text-sea-teal hover:underline">{profile.email}</a>
+            </p>
+          )}
           {progressPct === 100 && (
             <button type="button" disabled={portfolioBusy} onClick={async () => { setPortfolioBusy(true); try { await downloadLearnerPortfolio({ profile, submissions, events }); } finally { setPortfolioBusy(false); } }} className="mt-3 rounded-lg bg-sea-teal px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60">
               {portfolioBusy ? 'Preparing portfolio…' : 'Download learner portfolio'}
@@ -154,6 +159,7 @@ export default function AdminLearnerDetail() {
 
       {/* Profile Details */}
       <div className="mb-8 grid grid-cols-2 gap-4 rounded-xl border border-slate-200 bg-white p-5 text-sm sm:grid-cols-3">
+        <Field label="Email" value={profile.email} />
         <Field label="Country" value={profile.country} />
         <Field label="Province" value={profile.province} />
         <Field label="Phone" value={profile.phone} />
