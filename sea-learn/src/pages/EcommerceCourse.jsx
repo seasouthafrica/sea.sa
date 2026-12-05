@@ -235,6 +235,8 @@ function SessionBody({ session, userId }) {
             </div>
           )}
 
+          {sec.video && <SessionVideo video={sec.video} />}
+
           <Note note={sec.note} />
         </div>
       ))}

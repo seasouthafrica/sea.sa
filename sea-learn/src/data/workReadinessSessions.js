@@ -14,8 +14,8 @@ export const workReadinessMeta = {
   fullTitle: 'Quarter 2 of the Uplift Programme: Work Readiness & Professional Skills',
   partners: ['Social Enterprise Academy', 'Africa Forward'],
   introVideo: {
-    id: 'qMByLIiwq3o',
-    title: 'Work Readiness Intro (reloaded)',
+    id: 'VbsnDQUzLNU',
+    title: 'Work Readiness Intro',
     channel: 'Grind With Mangi',
     duration: '1:43',
   },
@@ -37,8 +37,8 @@ export const workReadinessSessions = [
     ],
     // Plays directly beneath the learning outcomes, ahead of the written content.
     outcomesVideo: {
-      id: '9eLdVL6wt2w',
-      title: 'The Reality of The Job Market (reloaded)',
+      id: 'GgQu-J2tn68',
+      title: 'The Reality of The Job Market',
       channel: 'Grind With Mangi',
       duration: '4:48',
     },
@@ -55,8 +55,8 @@ export const workReadinessSessions = [
           'Rejection is rarely personal. Often, a company has internal candidates, the budget got cut, or you simply didn’t match the exact algorithm of their hiring software. Treat every "no" as data. If you get rejected after an interview, you have proven your CV works—now you just need to practice your interview skills. Protect your mental health by setting boundaries: allocate specific hours for job hunting, and use the rest of your day to upskill, volunteer, or rest.',
         ],
         video: {
-          id: '9S41uPp8yMw',
-          title: 'Professional Conduct Practices (reloaded)',
+          id: 'FfprCZ6_sDM',
+          title: 'Professional Conduct Practices',
           channel: 'Grind With Mangi',
           duration: '11:52',
         },
@@ -389,7 +389,7 @@ export const workReadinessSessions = [
       body: 'Good morning Mr. Ndlovu. My name is [Your Name]. I am following up on the junior admin position I applied for on SA Youth. Please let me know if you require any further information from me. Thank you.',
     },
     video: {
-      id: 'C6aj5To9jHk',
+      id: 'EKw5OLFNrJk',
       title: 'How To Answer The Phone at Work',
       channel: 'Grind With Mangi',
       duration: '3:37',

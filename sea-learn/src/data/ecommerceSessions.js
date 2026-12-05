@@ -7,7 +7,7 @@ export const ecommerceMeta = {
   fullTitle: 'Social Enterprise Academy E-commerce Basics',
   partners: ['Social Enterprise Academy', 'Africa Forward'],
   introVideo: {
-    id: 'VnyZecULPzg',
+    id: 'CkOCjhWPXrg',
     title: 'E-commerce Course Intro',
     channel: 'Grind With Mangi',
     duration: '0:50',
@@ -110,7 +110,7 @@ export const ecommerceSessions = [
       },
     ],
     video: {
-      id: 'HU8vtRFGovM',
+      id: 'dTeCgDduhzI',
       title: 'Introduction to E-commerce',
       channel: 'Grind With Mangi',
       duration: '10:21',
@@ -255,8 +255,8 @@ export const ecommerceSessions = [
       },
     ],
     video: {
-      id: 'Wy_GTCVKskc',
-      title: 'Product and Market Research',
+      id: 'Xv2efLYFQRk',
+      title: 'Market Research Before You Sell',
       channel: 'Grind With Mangi',
       duration: '7:55',
     },
@@ -360,6 +360,11 @@ export const ecommerceSessions = [
             ],
           },
         ],
+        video: {
+          id: 'Yo8riBVIXGE',
+          title: 'Building an E-commerce Store',
+          channel: 'Grind With Mangi',
+        },
         note: {
           type: 'tip',
           title: 'Write one description properly, then scale it',
@@ -368,8 +373,8 @@ export const ecommerceSessions = [
       },
     ],
     video: {
-      id: 'WVdusjfGWqM',
-      title: 'How to Create an E-Commerce Store in South Africa',
+      id: 'VbsnDQUzLNU',
+      title: 'Store Building Introduction',
       channel: 'Grind With Mangi',
       duration: '19:25',
     },
