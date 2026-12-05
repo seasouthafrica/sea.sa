@@ -15,6 +15,10 @@ const REQUIRED_QUIZ_KEYS = [
   'Final Quiz — Web Development Fundamentals',
 ];
 
+const WR_QUIZ_CHAPTER_IDS = [401, 402, 403, 404, 405];
+const CV_CHAPTER_ID = 521;
+const WR_PASS_PCT = 67;
+
 export default function LearnerDashboard() {
   const navigate = useNavigate();
   const { user, profile } = useAuth();
@@ -27,6 +31,7 @@ export default function LearnerDashboard() {
   const [portfolioSubmissions, setPortfolioSubmissions] = useState([]);
   const [portfolioEvents, setPortfolioEvents] = useState([]);
   const [portfolioBusy, setPortfolioBusy] = useState(false);
+  const [wrComplete, setWrComplete] = useState(false);
 
   const acceleratorPercent = hasLogo ? 100 : (hasQuiz ? 25 : 0) + (hasYoutube ? 25 : 0);
 
@@ -58,6 +63,14 @@ export default function LearnerDashboard() {
         setHasLogo(logo);
         setHasQuiz(quiz);
         setHasYoutube(youtube);
+
+        const wrPassed = WR_QUIZ_CHAPTER_IDS.every((cid) => {
+          const sub = data.find((r) => r.chapter_id === cid && r.status === 'submitted');
+          if (!sub?.explanation) return false;
+          try { return (JSON.parse(sub.explanation).pct ?? 0) >= WR_PASS_PCT; } catch { return false; }
+        });
+        const cvOk = data.some((r) => r.chapter_id === CV_CHAPTER_ID && r.file_url);
+        setWrComplete(wrPassed && cvOk);
       });
   }, [user]);
 
@@ -157,40 +170,70 @@ export default function LearnerDashboard() {
           </div>
         </Link>
 
-        {/* Quarter 3 — E-commerce Basics Course Card */}
-        <Link
-          to="/ecommerce"
-          className="block rounded-2xl border border-sea-teal/30 bg-gradient-to-br from-white to-cyan-50 p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-sea-teal hover:shadow-md"
-        >
-          <p className="mb-2 text-xs font-bold uppercase tracking-wide text-sea-teal">Quarter 3 · Final course</p>
-          <h2 className="text-xl font-bold text-gray-950">Social Enterprise Academy E-commerce Basics</h2>
-          <p className="mt-1 text-sm text-gray-500">By Social Enterprise Academy and Africa Forward</p>
-          <p className="mt-4 text-sm text-gray-600">
-            What e-commerce is and how it works in South Africa, researching demand before you buy
-            stock, building your own store with WordPress and WooCommerce, and driving traffic that
-            turns into sales.
-          </p>
-          <div className="mt-5 inline-flex rounded-full bg-sea-teal px-5 py-2 text-sm font-bold text-white">
-            Open Course
-          </div>
-        </Link>
-
         {/* Quarter 2 — Work Readiness Course Card */}
-        <Link
-          to="/work-readiness"
-          className="block rounded-2xl border border-sea-teal/30 bg-gradient-to-br from-white to-cyan-50 p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-sea-teal hover:shadow-md"
-        >
-          <p className="mb-2 text-xs font-bold uppercase tracking-wide text-sea-teal">Quarter 2</p>
-          <h2 className="text-xl font-bold text-gray-950">Work Readiness &amp; Professional Skills</h2>
-          <p className="mt-1 text-sm text-gray-500">By Social Enterprise Academy and Africa Forward</p>
-          <p className="mt-4 text-sm text-gray-600">
-            Five sessions covering career resilience, punctuality and grooming, professional
-            communication, modern CVs with AI, and interview preparation.
-          </p>
-          <div className="mt-5 inline-flex rounded-full bg-sea-teal px-5 py-2 text-sm font-bold text-white">
-            Open Course
+        {hasLogo ? (
+          <Link
+            to="/work-readiness"
+            className="block rounded-2xl border border-sea-teal/30 bg-gradient-to-br from-white to-cyan-50 p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-sea-teal hover:shadow-md"
+          >
+            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-sea-teal">Quarter 2</p>
+            <h2 className="text-xl font-bold text-gray-950">Work Readiness &amp; Professional Skills</h2>
+            <p className="mt-1 text-sm text-gray-500">By Social Enterprise Academy and Africa Forward</p>
+            <p className="mt-4 text-sm text-gray-600">
+              Five sessions covering career resilience, punctuality and grooming, professional
+              communication, modern CVs with AI, and interview preparation.
+            </p>
+            <div className="mt-5 inline-flex rounded-full bg-sea-teal px-5 py-2 text-sm font-bold text-white">
+              Open Course
+            </div>
+          </Link>
+        ) : (
+          <div className="block rounded-2xl border border-slate-200 bg-slate-50 p-6 cursor-not-allowed">
+            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-400">Quarter 2 · 🔒 Locked</p>
+            <h2 className="text-xl font-bold text-slate-400">Work Readiness &amp; Professional Skills</h2>
+            <p className="mt-1 text-sm text-slate-400">By Social Enterprise Academy and Africa Forward</p>
+            <p className="mt-4 text-sm text-slate-400">
+              Complete the Digital Accelerator Programme to unlock this course.
+            </p>
+            <div className="mt-5 inline-flex rounded-full bg-slate-300 px-5 py-2 text-sm font-bold text-white">
+              🔒 Locked
+            </div>
           </div>
-        </Link>
+        )}
+
+        {/* Quarter 3 — E-commerce Basics Course Card */}
+        {hasLogo && wrComplete ? (
+          <Link
+            to="/ecommerce"
+            className="block rounded-2xl border border-sea-teal/30 bg-gradient-to-br from-white to-cyan-50 p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-sea-teal hover:shadow-md"
+          >
+            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-sea-teal">Quarter 3 · Final course</p>
+            <h2 className="text-xl font-bold text-gray-950">Social Enterprise Academy E-commerce Basics</h2>
+            <p className="mt-1 text-sm text-gray-500">By Social Enterprise Academy and Africa Forward</p>
+            <p className="mt-4 text-sm text-gray-600">
+              What e-commerce is and how it works in South Africa, researching demand before you buy
+              stock, building your own store with WordPress and WooCommerce, and driving traffic that
+              turns into sales.
+            </p>
+            <div className="mt-5 inline-flex rounded-full bg-sea-teal px-5 py-2 text-sm font-bold text-white">
+              Open Course
+            </div>
+          </Link>
+        ) : (
+          <div className="block rounded-2xl border border-slate-200 bg-slate-50 p-6 cursor-not-allowed">
+            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-400">Quarter 3 · 🔒 Locked</p>
+            <h2 className="text-xl font-bold text-slate-400">Social Enterprise Academy E-commerce Basics</h2>
+            <p className="mt-1 text-sm text-slate-400">By Social Enterprise Academy and Africa Forward</p>
+            <p className="mt-4 text-sm text-slate-400">
+              {hasLogo
+                ? 'Complete Work Readiness & Professional Skills to unlock this course.'
+                : 'Complete the Digital Accelerator Programme and Work Readiness to unlock this course.'}
+            </p>
+            <div className="mt-5 inline-flex rounded-full bg-slate-300 px-5 py-2 text-sm font-bold text-white">
+              🔒 Locked
+            </div>
+          </div>
+        )}
 
         {/* Other DB-driven courses */}
         {courses.filter((course) => course.slug !== 'accelerator').map((course) => {

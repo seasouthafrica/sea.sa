@@ -239,7 +239,19 @@ export default function AcceleratorCourse() {
     ? new Date(submissions[3].submitted_at).toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' })
     : null;
 
-  const isUnlocked = useCallback(() => true, []);
+  const PASS_PCT = 67;
+  const SESSION_QUIZ_KEY = {
+    2: 'Market Research Knowledge Check',
+    3: 'Branding Knowledge Check',
+    4: 'Digital Advertising Knowledge Check',
+    5: 'Knowledge Check — The Anatomy of a Website',
+  };
+  const isUnlocked = useCallback((sessionId) => {
+    if (sessionId <= 2) return true;
+    const prevQuizKey = SESSION_QUIZ_KEY[sessionId - 1];
+    if (!prevQuizKey) return true;
+    return (quizScores[prevQuizKey]?.pct ?? 0) >= PASS_PCT;
+  }, [quizScores]);
 
   useEffect(() => {
     if (!isFinalTask && !isUnlocked(chapterNum)) {

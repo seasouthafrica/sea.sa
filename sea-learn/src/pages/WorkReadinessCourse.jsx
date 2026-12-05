@@ -532,11 +532,31 @@ export default function WorkReadinessCourse() {
   const navigate = useNavigate();
   const [quizScores, setQuizScores] = useState({});
   const [cvSubmission, setCvSubmission] = useState(null);
+  const [prerequisiteMet, setPrerequisiteMet] = useState(null);
 
   useEffect(() => {
     if (!user) return;
     setQuizScores(loadLocal(QUIZ_KEY, user.id));
+    supabase
+      .from('assignment_submissions')
+      .select('file_url')
+      .eq('user_id', user.id)
+      .eq('chapter_id', 3)
+      .eq('status', 'submitted')
+      .maybeSingle()
+      .then(({ data }) => setPrerequisiteMet(Boolean(data?.file_url)));
   }, [user]);
+
+  useEffect(() => {
+    if (prerequisiteMet === false) navigate('/dashboard', { replace: true });
+  }, [prerequisiteMet, navigate]);
+
+  const isSessionUnlocked = useCallback((sid) => {
+    if (sid <= 1) return true;
+    const prev = workReadinessSessions.find((s) => s.id === sid - 1);
+    if (!prev?.quiz) return true;
+    return (quizScores[prev.quiz.key]?.pct ?? 0) >= PASS_PCT;
+  }, [quizScores]);
 
   const loadCvSubmission = useCallback(async () => {
     if (!user) return;
@@ -588,6 +608,12 @@ export default function WorkReadinessCourse() {
 
   const active = sessionId ? workReadinessSessions.find((s) => String(s.id) === String(sessionId)) : null;
 
+  useEffect(() => {
+    if (active && !isSessionUnlocked(active.id)) navigate('/work-readiness', { replace: true });
+  }, [active, isSessionUnlocked, navigate]);
+
+  if (prerequisiteMet === null) return <div className="p-8">Loading…</div>;
+
   if (sessionId && !active) {
     return (
       <section className="mx-auto max-w-3xl px-4 py-16 text-center">
@@ -626,7 +652,21 @@ export default function WorkReadinessCourse() {
             {workReadinessSessions.map((s) => {
               const sc = quizScores[s.quiz.key];
               const passed = (sc?.pct ?? 0) >= PASS_PCT;
-              return (
+              const locked = !isSessionUnlocked(s.id);
+              return locked ? (
+                <div
+                  key={s.id}
+                  className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-5 cursor-not-allowed"
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-400 text-sm">
+                    🔒
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-bold text-slate-400">Session {s.id}: {s.title}</span>
+                    <span className="mt-0.5 block text-sm text-slate-400">Pass Session {s.id - 1} quiz to unlock</span>
+                  </span>
+                </div>
+              ) : (
                 <Link
                   key={s.id}
                   to={`/work-readiness/session/${s.id}`}
@@ -746,9 +786,15 @@ export default function WorkReadinessCourse() {
               </button>
             ) : <span />}
             {active.id < workReadinessSessions.length ? (
-              <button type="button" onClick={() => navigate(`/work-readiness/session/${active.id + 1}`)} className="rounded-xl bg-sea-teal px-5 py-2.5 text-sm font-bold text-white shadow transition hover:brightness-110">
-                Session {active.id + 1} →
-              </button>
+              isSessionUnlocked(active.id + 1) ? (
+                <button type="button" onClick={() => navigate(`/work-readiness/session/${active.id + 1}`)} className="rounded-xl bg-sea-teal px-5 py-2.5 text-sm font-bold text-white shadow transition hover:brightness-110">
+                  Session {active.id + 1} →
+                </button>
+              ) : (
+                <span className="rounded-xl bg-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-400">
+                  🔒 Pass the quiz to continue
+                </span>
+              )
             ) : (
               <Link to="/work-readiness" className="rounded-xl bg-sea-teal px-5 py-2.5 text-sm font-bold text-white shadow transition hover:brightness-110">
                 Finish course →

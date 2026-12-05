@@ -260,16 +260,48 @@ function SessionBody({ session, userId }) {
   );
 }
 
+const WR_QUIZ_CHAPTER_IDS = [401, 402, 403, 404, 405];
+const CV_CHAPTER_ID = 521;
+
 export default function EcommerceCourse() {
   const { user } = useAuth();
   const { sessionId } = useParams();
   const navigate = useNavigate();
   const [quizScores, setQuizScores] = useState({});
+  const [prerequisiteMet, setPrerequisiteMet] = useState(null);
 
   useEffect(() => {
     if (!user) return;
     setQuizScores(loadLocal(QUIZ_KEY, user.id));
+    supabase
+      .from('assignment_submissions')
+      .select('chapter_id, status, explanation, file_url')
+      .eq('user_id', user.id)
+      .in('chapter_id', [3, ...WR_QUIZ_CHAPTER_IDS, CV_CHAPTER_ID])
+      .then(({ data }) => {
+        if (!data) { setPrerequisiteMet(false); return; }
+        const logoOk = data.some((s) => s.chapter_id === 3 && s.status === 'submitted' && s.file_url);
+        if (!logoOk) { setPrerequisiteMet(false); return; }
+        const wrPassed = WR_QUIZ_CHAPTER_IDS.every((cid) => {
+          const sub = data.find((s) => s.chapter_id === cid && s.status === 'submitted');
+          if (!sub?.explanation) return false;
+          try { return (JSON.parse(sub.explanation).pct ?? 0) >= 67; } catch { return false; }
+        });
+        const cvOk = data.some((s) => s.chapter_id === CV_CHAPTER_ID && s.file_url);
+        setPrerequisiteMet(wrPassed && cvOk);
+      });
   }, [user]);
+
+  useEffect(() => {
+    if (prerequisiteMet === false) navigate('/dashboard', { replace: true });
+  }, [prerequisiteMet, navigate]);
+
+  const isSessionUnlocked = useCallback((sid) => {
+    if (sid <= 1) return true;
+    const prev = ecommerceSessions.find((s) => s.id === sid - 1);
+    if (!prev?.quiz) return true;
+    return (quizScores[prev.quiz.key]?.pct ?? 0) >= PASS_PCT;
+  }, [quizScores]);
 
   const saveQuizScore = useCallback((quizKey, score, total) => {
     const pct = Math.round((score / total) * 100);
@@ -299,6 +331,12 @@ export default function EcommerceCourse() {
   const percent = Math.round((passedCount / REQUIRED_ECOMMERCE_QUIZ_KEYS.length) * 100);
 
   const active = sessionId ? ecommerceSessions.find((s) => String(s.id) === String(sessionId)) : null;
+
+  useEffect(() => {
+    if (active && !isSessionUnlocked(active.id)) navigate('/ecommerce', { replace: true });
+  }, [active, isSessionUnlocked, navigate]);
+
+  if (prerequisiteMet === null) return <div className="p-8">Loading…</div>;
 
   if (sessionId && !active) {
     return (
@@ -336,7 +374,21 @@ export default function EcommerceCourse() {
             {ecommerceSessions.map((s) => {
               const sc = s.quiz ? quizScores[s.quiz.key] : null;
               const passed = (sc?.pct ?? 0) >= PASS_PCT;
-              return (
+              const locked = !isSessionUnlocked(s.id);
+              return locked ? (
+                <div
+                  key={s.id}
+                  className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-5 cursor-not-allowed"
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-400 text-sm">
+                    🔒
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-bold text-slate-400">Session {s.id}: {s.title}</span>
+                    <span className="mt-0.5 block text-sm text-slate-400">Complete the previous session to unlock</span>
+                  </span>
+                </div>
+              ) : (
                 <Link
                   key={s.id}
                   to={`/ecommerce/session/${s.id}`}
@@ -421,9 +473,15 @@ export default function EcommerceCourse() {
               </button>
             ) : <span />}
             {active.id < ecommerceSessions.length ? (
-              <button type="button" onClick={() => navigate(`/ecommerce/session/${active.id + 1}`)} className="rounded-xl bg-sea-teal px-5 py-2.5 text-sm font-bold text-white shadow transition hover:brightness-110">
-                Session {active.id + 1} →
-              </button>
+              isSessionUnlocked(active.id + 1) ? (
+                <button type="button" onClick={() => navigate(`/ecommerce/session/${active.id + 1}`)} className="rounded-xl bg-sea-teal px-5 py-2.5 text-sm font-bold text-white shadow transition hover:brightness-110">
+                  Session {active.id + 1} →
+                </button>
+              ) : (
+                <span className="rounded-xl bg-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-400">
+                  🔒 Pass the quiz to continue
+                </span>
+              )
             ) : (
               <Link to="/ecommerce" className="rounded-xl bg-sea-teal px-5 py-2.5 text-sm font-bold text-white shadow transition hover:brightness-110">
                 Finish course →
