@@ -18,6 +18,8 @@ const REQUIRED_QUIZ_KEYS = [
 const WR_QUIZ_CHAPTER_IDS = [401, 402, 403, 404, 405];
 const CV_CHAPTER_ID = 521;
 const WR_PASS_PCT = 67;
+const GATING_STARTS = new Date('2026-12-07T13:00:00+02:00').getTime();
+const GATING_OFF = Date.now() < GATING_STARTS;
 
 export default function LearnerDashboard() {
   const navigate = useNavigate();
@@ -171,7 +173,7 @@ export default function LearnerDashboard() {
         </Link>
 
         {/* Quarter 2 — Work Readiness Course Card */}
-        {hasLogo ? (
+        {GATING_OFF || hasLogo ? (
           <Link
             to="/work-readiness"
             className="block rounded-2xl border border-sea-teal/30 bg-gradient-to-br from-white to-cyan-50 p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-sea-teal hover:shadow-md"
@@ -202,7 +204,7 @@ export default function LearnerDashboard() {
         )}
 
         {/* Quarter 3 — E-commerce Basics Course Card */}
-        {hasLogo && wrComplete ? (
+        {GATING_OFF || (hasLogo && wrComplete) ? (
           <Link
             to="/ecommerce"
             className="block rounded-2xl border border-sea-teal/30 bg-gradient-to-br from-white to-cyan-50 p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-sea-teal hover:shadow-md"

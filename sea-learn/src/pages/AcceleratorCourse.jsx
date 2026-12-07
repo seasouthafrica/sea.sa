@@ -240,6 +240,7 @@ export default function AcceleratorCourse() {
     : null;
 
   const PASS_PCT = 67;
+  const GATING_STARTS = new Date('2026-12-07T13:00:00+02:00').getTime();
   const SESSION_QUIZ_KEY = {
     2: 'Market Research Knowledge Check',
     3: 'Branding Knowledge Check',
@@ -247,6 +248,7 @@ export default function AcceleratorCourse() {
     5: 'Knowledge Check — The Anatomy of a Website',
   };
   const isUnlocked = useCallback((sessionId) => {
+    if (Date.now() < GATING_STARTS) return true;
     if (sessionId <= 2) return true;
     const prevQuizKey = SESSION_QUIZ_KEY[sessionId - 1];
     if (!prevQuizKey) return true;

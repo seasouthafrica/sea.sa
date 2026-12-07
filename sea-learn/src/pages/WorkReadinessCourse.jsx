@@ -14,6 +14,7 @@ import CvBuilder, { CV_UPLOAD_CHAPTER_ID } from '../components/CvBuilder';
 
 const QUIZ_KEY = 'work-readiness-quiz-scores';
 const PASS_PCT = 67; // 2 of 3 questions correct
+const GATING_STARTS = new Date('2026-12-07T13:00:00+02:00').getTime();
 
 // Namespaced away from the Quarter 1 course, which uses +100 / +200.
 const supabaseChapterId = (sessionId) => sessionId + 400;
@@ -547,16 +548,19 @@ export default function WorkReadinessCourse() {
       .then(({ data }) => setPrerequisiteMet(Boolean(data?.file_url)));
   }, [user]);
 
+  const gatingOff = Date.now() < GATING_STARTS;
+
   useEffect(() => {
-    if (prerequisiteMet === false) navigate('/dashboard', { replace: true });
-  }, [prerequisiteMet, navigate]);
+    if (!gatingOff && prerequisiteMet === false) navigate('/dashboard', { replace: true });
+  }, [gatingOff, prerequisiteMet, navigate]);
 
   const isSessionUnlocked = useCallback((sid) => {
+    if (gatingOff) return true;
     if (sid <= 1) return true;
     const prev = workReadinessSessions.find((s) => s.id === sid - 1);
     if (!prev?.quiz) return true;
     return (quizScores[prev.quiz.key]?.pct ?? 0) >= PASS_PCT;
-  }, [quizScores]);
+  }, [gatingOff, quizScores]);
 
   const loadCvSubmission = useCallback(async () => {
     if (!user) return;
@@ -612,7 +616,7 @@ export default function WorkReadinessCourse() {
     if (active && !isSessionUnlocked(active.id)) navigate('/work-readiness', { replace: true });
   }, [active, isSessionUnlocked, navigate]);
 
-  if (prerequisiteMet === null) return <div className="p-8">Loading…</div>;
+  if (!gatingOff && prerequisiteMet === null) return <div className="p-8">Loading…</div>;
 
   if (sessionId && !active) {
     return (

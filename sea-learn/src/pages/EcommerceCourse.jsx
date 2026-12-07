@@ -13,6 +13,7 @@ import FacebookAdSimulator from '../components/FacebookAdSimulator';
 
 const QUIZ_KEY = 'ecommerce-quiz-scores';
 const PASS_PCT = 67;
+const GATING_STARTS = new Date('2026-12-07T13:00:00+02:00').getTime();
 const META_ADS_SIM_ID = 61; // clear of Quarter 1's 21/31/41/51/52
 
 // Namespaced away from Quarter 1 (+100/+200) and Work Readiness (+400).
@@ -292,16 +293,19 @@ export default function EcommerceCourse() {
       });
   }, [user]);
 
+  const gatingOff = Date.now() < GATING_STARTS;
+
   useEffect(() => {
-    if (prerequisiteMet === false) navigate('/dashboard', { replace: true });
-  }, [prerequisiteMet, navigate]);
+    if (!gatingOff && prerequisiteMet === false) navigate('/dashboard', { replace: true });
+  }, [gatingOff, prerequisiteMet, navigate]);
 
   const isSessionUnlocked = useCallback((sid) => {
+    if (gatingOff) return true;
     if (sid <= 1) return true;
     const prev = ecommerceSessions.find((s) => s.id === sid - 1);
     if (!prev?.quiz) return true;
     return (quizScores[prev.quiz.key]?.pct ?? 0) >= PASS_PCT;
-  }, [quizScores]);
+  }, [gatingOff, quizScores]);
 
   const saveQuizScore = useCallback((quizKey, score, total) => {
     const pct = Math.round((score / total) * 100);
@@ -336,7 +340,7 @@ export default function EcommerceCourse() {
     if (active && !isSessionUnlocked(active.id)) navigate('/ecommerce', { replace: true });
   }, [active, isSessionUnlocked, navigate]);
 
-  if (prerequisiteMet === null) return <div className="p-8">Loading…</div>;
+  if (!gatingOff && prerequisiteMet === null) return <div className="p-8">Loading…</div>;
 
   if (sessionId && !active) {
     return (
