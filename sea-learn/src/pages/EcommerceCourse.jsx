@@ -10,6 +10,7 @@ import {
   REQUIRED_ECOMMERCE_QUIZ_KEYS,
 } from '../data/ecommerceSessions';
 import FacebookAdSimulator from '../components/FacebookAdSimulator';
+import CoursePortfolio from '../components/CoursePortfolio';
 
 const QUIZ_KEY = 'ecommerce-quiz-scores';
 const PASS_PCT = 67;
@@ -265,22 +266,23 @@ const WR_QUIZ_CHAPTER_IDS = [401, 402, 403, 404, 405];
 const CV_CHAPTER_ID = 521;
 
 export default function EcommerceCourse() {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const { sessionId } = useParams();
   const navigate = useNavigate();
   const [quizScores, setQuizScores] = useState({});
   const [prerequisiteMet, setPrerequisiteMet] = useState(null);
+  const [allSubmissions, setAllSubmissions] = useState([]);
 
   useEffect(() => {
     if (!user) return;
     setQuizScores(loadLocal(QUIZ_KEY, user.id));
     supabase
       .from('assignment_submissions')
-      .select('chapter_id, status, explanation, file_url')
+      .select('chapter_id, status, explanation, file_url, youtube_url, submitted_at')
       .eq('user_id', user.id)
-      .in('chapter_id', [3, ...WR_QUIZ_CHAPTER_IDS, CV_CHAPTER_ID])
       .then(({ data }) => {
         if (!data) { setPrerequisiteMet(false); return; }
+        setAllSubmissions(data);
         const logoOk = data.some((s) => s.chapter_id === 3 && s.status === 'submitted' && s.file_url);
         if (!logoOk) { setPrerequisiteMet(false); return; }
         const wrPassed = WR_QUIZ_CHAPTER_IDS.every((cid) => {
@@ -459,6 +461,8 @@ export default function EcommerceCourse() {
               ))}
             </div>
           </section>
+
+          <CoursePortfolio courseKey="ecommerce" profile={profile} submissions={allSubmissions} />
         </>
       )}
 

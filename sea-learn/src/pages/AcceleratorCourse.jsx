@@ -11,6 +11,7 @@ import WebsitePromptSimulator from '../components/WebsitePromptSimulator';
 import PromptSimulator from '../components/PromptSimulator';
 import LogoPromptBuilder from '../components/LogoPromptBuilder';
 import Certificate from '../components/Certificate';
+import CoursePortfolio from '../components/CoursePortfolio';
 import IdUpdateBanner from '../components/IdUpdateBanner';
 
 function getYouTubeEmbedUrl(url) {
@@ -446,6 +447,7 @@ export default function AcceleratorCourse() {
               hasLogoUpload={hasLogoUpload}
               completedOn={completedOn}
               profile={profile}
+              submissions={submissions}
             />
           ) : (
           <>
@@ -539,7 +541,8 @@ export default function AcceleratorCourse() {
   );
 }
 
-function FinalTask({ unlocked, hasLogoUpload, completedOn, profile }) {
+function FinalTask({ unlocked, hasLogoUpload, completedOn, profile, submissions }) {
+  const submissionsList = Object.values(submissions || {});
   const requirements = [
     { label: 'Upload your logo design (100%)', complete: hasLogoUpload },
   ];
@@ -611,6 +614,10 @@ function FinalTask({ unlocked, hasLogoUpload, completedOn, profile }) {
             date={completedOn || new Date().toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' })}
           />
         </div>
+      )}
+
+      {unlocked && (
+        <CoursePortfolio courseKey="accelerator" profile={profile} submissions={submissionsList} />
       )}
     </section>
   );

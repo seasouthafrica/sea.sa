@@ -10,6 +10,7 @@ import {
   workReadinessResources,
 } from '../data/workReadinessSessions';
 import WorkReadinessCertificate from '../components/WorkReadinessCertificate';
+import CoursePortfolio from '../components/CoursePortfolio';
 import CvBuilder, { CV_UPLOAD_CHAPTER_ID } from '../components/CvBuilder';
 
 const QUIZ_KEY = 'work-readiness-quiz-scores';
@@ -534,18 +535,21 @@ export default function WorkReadinessCourse() {
   const [quizScores, setQuizScores] = useState({});
   const [cvSubmission, setCvSubmission] = useState(null);
   const [prerequisiteMet, setPrerequisiteMet] = useState(null);
+  const [allSubmissions, setAllSubmissions] = useState([]);
 
   useEffect(() => {
     if (!user) return;
     setQuizScores(loadLocal(QUIZ_KEY, user.id));
     supabase
       .from('assignment_submissions')
-      .select('file_url')
+      .select('chapter_id, status, explanation, file_url, youtube_url, submitted_at')
       .eq('user_id', user.id)
-      .eq('chapter_id', 3)
-      .eq('status', 'submitted')
-      .maybeSingle()
-      .then(({ data }) => setPrerequisiteMet(Boolean(data?.file_url)));
+      .then(({ data }) => {
+        if (!data) return;
+        setAllSubmissions(data);
+        const logoSub = data.find((s) => s.chapter_id === 3 && s.status === 'submitted' && s.file_url);
+        setPrerequisiteMet(Boolean(logoSub));
+      });
   }, [user]);
 
   const gatingOff = Date.now() < GATING_STARTS;
@@ -772,6 +776,8 @@ export default function WorkReadinessCourse() {
               </div>
             )}
           </div>
+
+          <CoursePortfolio courseKey="work-readiness" profile={profile} submissions={allSubmissions} />
         </>
       )}
 
