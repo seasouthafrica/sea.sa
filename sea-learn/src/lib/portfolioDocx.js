@@ -108,7 +108,7 @@ const COURSE_CONFIG = {
       51: 'Code Playground',
       52: 'Website Prompt Generator',
     },
-    filterSubmission: (s) => s.chapter_id < 100 || (s.chapter_id >= 100 && s.chapter_id < 400),
+    filterSubmission: (s) => s.chapter_id < 400 && s.chapter_id !== 61,
   },
   'work-readiness': {
     title: 'Work Readiness & Professional Skills',
@@ -139,6 +139,14 @@ const COURSE_CONFIG = {
     filterSubmission: (s) => s.chapter_id >= 600 || s.chapter_id === 61,
   },
 };
+
+/** Courses that have a Word portfolio, for download lists. */
+export const PORTFOLIO_COURSES = Object.entries(COURSE_CONFIG).map(([key, config]) => ({
+  key,
+  title: config.title,
+  quarter: config.quarter,
+  countSubmitted: (submissions) => submissions.filter((s) => s.status === 'submitted' && config.filterSubmission(s)).length,
+}));
 
 export async function downloadCoursePortfolio({ courseKey, profile, submissions }) {
   const config = COURSE_CONFIG[courseKey];
